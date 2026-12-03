@@ -5,7 +5,7 @@
   2) NEVER put the service_role/secret key in this browser app.
   3) Do not use real customer data until all database policies are audited.
 */
-const SUPABASE_URL = "https://hecniqbbpfwlqifgsmvc.supabase.co/rest/v1/";
+const SUPABASE_URL = "https://hecniqbbpfwlqifgsmvc.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_6_i79iW5dregw_m6fompVw_3RkpfDM2";
 
 const form = document.getElementById("login-form");
