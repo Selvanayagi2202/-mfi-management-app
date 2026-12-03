@@ -60,16 +60,50 @@ form.addEventListener("submit", async (event) => {
     if (!profile || !profile.is_active) throw new Error("This account is inactive. Contact Admin.");
 
     // Temporary role-aware landing page. Full dashboards will be added next.
-    document.querySelector(".login-card").innerHTML = `
+        const dashboardHTML = `
       <div class="brand-mark">MFI</div>
-      <p class="eyebrow">SIGNED IN SUCCESSFULLY</p>
+      <p class="eyebrow">ADMIN DASHBOARD</p>
       <h1>Welcome, ${escapeHtml(profile.full_name)}</h1>
-      <p class="subtitle">Your role: <strong>${escapeHtml(profile.role.toUpperCase())}</strong></p>
-      <p class="security-note">Your role-based dashboard will be connected in the next development step.</p>
-      <button class="login-btn" id="sign-out-button" type="button">Sign Out</button>`;
+      <p class="subtitle">Management Overview</p>
+
+      <div class="dashboard-grid">
+        <div class="dashboard-card">
+          <span>Total Groups</span>
+          <strong id="total-groups">Loading...</strong>
+        </div>
+        <div class="dashboard-card">
+          <span>Total Members</span>
+          <strong id="total-members">Loading...</strong>
+        </div>
+        <div class="dashboard-card">
+          <span>Total Loan Disbursed</span>
+          <strong id="total-disbursed">Loading...</strong>
+        </div>
+        <div class="dashboard-card">
+          <span>Loan Outstanding</span>
+          <strong id="loan-outstanding">Loading...</strong>
+        </div>
+        <div class="dashboard-card">
+          <span>Today's Collection</span>
+          <strong id="today-collection">Loading...</strong>
+        </div>
+        <div class="dashboard-card">
+          <span>Pending Collection</span>
+          <strong id="pending-collection">Loading...</strong>
+        </div>
+      </div>
+
+      <button class="login-btn" id="sign-out-button" type="button">Sign Out</button>
+    `;
+
+    document.querySelector(".login-card").innerHTML = dashboardHTML;
+
     document.getElementById("sign-out-button").addEventListener("click", async () => {
       await client.auth.signOut();
       window.location.reload();
+    });
+
+    await loadAdminDashboard(client);
     });
   } catch (err) {
     message.textContent = err.message || "Sign-in failed. Please try again.";
@@ -85,4 +119,103 @@ function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (ch) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[ch]);
+}
+async function loadAdminDashboard(client) {
+  const money = (amount) =>
+    "₹" + Number(amount || 0).toLocaleString("en-IN", {
+      maximumFractionDigits: 2
+    });
+
+  try {
+    const [
+      groupsResult,
+      membersResult,
+      loansResult,
+      scheduleResult,
+      allocationsResult,
+      collectionsResult
+    ] = await Promise.all([
+      client.from("groups").select("id", { count: "exact", head: true }),
+      client.from("members").select("id", { count: "exact", head: true }),
+      client.from("loan_accounts").select("principal_amount, loan_status"),
+      client.from("emi_schedule").select("id, due_date, total_due"),
+      client.from("collection_allocations").select("emi_schedule_id, total_allocated"),
+      client.from("collections").select("paid_amount, collection_date")
+    ]);
+
+    const results = [
+      groupsResult, membersResult, loansResult,
+      scheduleResult, allocationsResult, collectionsResult
+    ];
+
+    const failed = results.find(result => result.error);
+    if (failed) throw failed.error;
+
+    const loans = loansResult.data || [];
+    const schedule = scheduleResult.data || [];
+    const allocations = allocationsResult.data || [];
+    const collections = collectionsResult.data || [];
+
+    const totalDisbursed = loans
+      .filter(loan => loan.loan_status === "disbursed")
+      .reduce((sum, loan) => sum + Number(loan.principal_amount || 0), 0);
+
+    const paidBySchedule = {};
+    allocations.forEach(item => {
+      const id = item.emi_schedule_id;
+      paidBySchedule[id] = (paidBySchedule[id] || 0) +
+        Number(item.total_allocated || 0);
+    });
+
+    const today = new Date().toLocaleDateString("en-CA");
+
+    const outstanding = schedule.reduce((sum, item) => {
+      return sum + Math.max(
+        0,
+        Number(item.total_due || 0) -
+        Number(paidBySchedule[item.id] || 0)
+      );
+    }, 0);
+
+    const pending = schedule.reduce((sum, item) => {
+      if (item.due_date > today) return sum;
+      return sum + Math.max(
+        0,
+        Number(item.total_due || 0) -
+        Number(paidBySchedule[item.id] || 0)
+      );
+    }, 0);
+
+    const todayCollection = collections.reduce((sum, item) => {
+      const collectionDay = new Date(item.collection_date)
+        .toLocaleDateString("en-CA");
+      return collectionDay === today
+        ? sum + Number(item.paid_amount || 0)
+        : sum;
+    }, 0);
+
+    document.getElementById("total-groups").textContent =
+      groupsResult.count ?? 0;
+
+    document.getElementById("total-members").textContent =
+      membersResult.count ?? 0;
+
+    document.getElementById("total-disbursed").textContent =
+      money(totalDisbursed);
+
+    document.getElementById("loan-outstanding").textContent =
+      money(outstanding);
+
+    document.getElementById("today-collection").textContent =
+      money(todayCollection);
+
+    document.getElementById("pending-collection").textContent =
+      money(pending);
+
+  } catch (error) {
+    console.error("Dashboard error:", error);
+    document.querySelectorAll(".dashboard-card strong").forEach(item => {
+      item.textContent = "Error";
+    });
+  }
 }
