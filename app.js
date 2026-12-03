@@ -218,3 +218,120 @@ async function loadAdminDashboard(client) {
     });
   }
 }
+// GROUP MANAGEMENT
+
+async function showGroupsPage(client) {
+  const { data: groups, error } = await client
+    .from("groups")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    alert("Unable to load groups: " + error.message);
+    return;
+  }
+
+  const content = `
+    <div class="brand-mark">MFI</div>
+    <p class="eyebrow">GROUP MANAGEMENT</p>
+    <h1>Groups</h1>
+    <p class="subtitle">Manage your groups</p>
+
+    <button class="login-btn" id="new-group-button" type="button">
+      + Create New Group
+    </button>
+
+    <div id="group-list">
+      ${
+        groups.length === 0
+          ? "<p>No groups created yet.</p>"
+          : groups.map(group => `
+              <div class="dashboard-card">
+                <strong>${escapeHtml(group.group_name)}</strong>
+                <p>Group ID: ${escapeHtml(group.group_code)}</p>
+                <p>Village: ${escapeHtml(group.village || "-")}</p>
+                <p>Collection Day: ${escapeHtml(group.collection_day || "-")}</p>
+              </div>
+            `).join("")
+      }
+    </div>
+
+    <button class="login-btn" id="back-dashboard-button" type="button">
+      Back to Dashboard
+    </button>
+  `;
+
+  document.querySelector(".login-card").innerHTML = content;
+
+  document.getElementById("new-group-button").addEventListener("click", () => {
+    showNewGroupForm(client);
+  });
+
+  document.getElementById("back-dashboard-button").addEventListener("click", () => {
+    window.location.reload();
+  });
+}
+
+function showNewGroupForm(client) {
+  document.querySelector(".login-card").innerHTML = `
+    <div class="brand-mark">MFI</div>
+    <p class="eyebrow">GROUP MANAGEMENT</p>
+    <h1>Create New Group</h1>
+
+    <form id="new-group-form">
+      <label>Group ID</label>
+      <input id="group-code" required placeholder="Example: GRP001">
+
+      <label>Group Name</label>
+      <input id="group-name" required placeholder="Enter group name">
+
+      <label>Village</label>
+      <input id="group-village" placeholder="Enter village">
+
+      <label>Full Address</label>
+      <textarea id="group-address" placeholder="Enter full address"></textarea>
+
+      <label>Collection Day</label>
+      <select id="collection-day" required>
+        <option value="">Select Day</option>
+        <option>Monday</option>
+        <option>Tuesday</option>
+        <option>Wednesday</option>
+        <option>Thursday</option>
+        <option>Friday</option>
+      </select>
+
+      <button class="login-btn" type="submit">Save Group</button>
+    </form>
+
+    <button class="login-btn" id="back-groups-button" type="button">
+      Back to Groups
+    </button>
+  `;
+
+  document.getElementById("back-groups-button").addEventListener("click", () => {
+    showGroupsPage(client);
+  });
+
+  document.getElementById("new-group-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const group = {
+      group_code: document.getElementById("group-code").value.trim(),
+      group_name: document.getElementById("group-name").value.trim(),
+      village: document.getElementById("group-village").value.trim(),
+      full_address: document.getElementById("group-address").value.trim(),
+      collection_day: document.getElementById("collection-day").value
+    };
+
+    const { error } = await client.from("groups").insert(group);
+
+    if (error) {
+      alert("Unable to save group: " + error.message);
+      return;
+    }
+
+    alert("Group created successfully!");
+    showGroupsPage(client);
+  });
+}
