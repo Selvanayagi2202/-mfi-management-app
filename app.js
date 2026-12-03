@@ -92,12 +92,16 @@ form.addEventListener("submit", async (event) => {
           <strong id="pending-collection">Loading...</strong>
         </div>
       </div>
-
+<button class="login-btn" id="groups-button" type="button">
+  Groups Management
+</button>
       <button class="login-btn" id="sign-out-button" type="button">Sign Out</button>
     `;
 
     document.querySelector(".login-card").innerHTML = dashboardHTML;
-
+document.getElementById("groups-button").addEventListener("click", () => {
+  showGroupsPage(client);
+});
     document.getElementById("sign-out-button").addEventListener("click", async () => {
       await client.auth.signOut();
       window.location.reload();
