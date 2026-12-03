@@ -283,8 +283,12 @@ function showNewGroupForm(client) {
     <h1>Create New Group</h1>
 
     <form id="new-group-form">
-      <label>Group ID</label>
-      <input id="group-code" required placeholder="Example: GRP001">
+      <label>Group ID (Auto Generated)</label>
+<input
+  id="group-code"
+  value="GRP${Date.now()}"
+  readonly
+>
 
       <label>Group Name</label>
       <input id="group-name" required placeholder="Enter group name">
