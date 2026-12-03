@@ -104,7 +104,6 @@ form.addEventListener("submit", async (event) => {
     });
 
     await loadAdminDashboard(client);
-    });
   } catch (err) {
     message.textContent = err.message || "Sign-in failed. Please try again.";
   } finally {
