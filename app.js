@@ -317,8 +317,6 @@ function showNewGroupForm(client) {
       Back to Groups
     </button>
   `;
-document.getElementById("group-code").value =
-  "GRP" + Date.now();
   document.getElementById("back-groups-button").addEventListener("click", () => {
     showGroupsPage(client);
   });
