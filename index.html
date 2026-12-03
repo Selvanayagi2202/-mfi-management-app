@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10243a">
+  <meta name="description" content="Microfinance management application">
+  <title>MFI Management</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="page">
+    <section class="login-card" aria-labelledby="app-title">
+      <div class="brand-mark" aria-hidden="true">MFI</div>
+      <p class="eyebrow">MICROFINANCE MANAGEMENT</p>
+      <h1 id="app-title">Welcome Back</h1>
+      <p class="subtitle">Sign in to continue to your workspace</p>
+
+      <form id="login-form">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="username"
+               placeholder="Enter your email" required>
+
+        <label for="password">Password</label>
+        <div class="password-wrap">
+          <input id="password" name="password" type="password"
+                 autocomplete="current-password" placeholder="Enter your password" required>
+          <button class="show-btn" id="toggle-password" type="button"
+                  aria-label="Show password">Show</button>
+        </div>
+
+        <button class="login-btn" id="login-button" type="submit">Sign In</button>
+        <p class="message" id="message" role="status" aria-live="polite"></p>
+      </form>
+      <p class="security-note">Secure staff access · Authorised users only</p>
+    </section>
+    <footer>© <span id="year"></span> MFI Management</footer>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
