@@ -283,10 +283,11 @@ function showNewGroupForm(client) {
     <h1>Create New Group</h1>
 
     <form id="new-group-form">
-      <label>Group ID (Auto Generated)</label>
+      <label>Group ID</label>
 <input
   id="group-code"
-  value="GRP${Date.now()}"
+  type="text"
+  placeholder="Automatically generated when saved"
   readonly
 >
 
