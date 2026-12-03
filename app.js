@@ -334,14 +334,18 @@ document.getElementById("group-code").value =
       collection_day: document.getElementById("collection-day").value
     };
 
-    const { error } = await client.from("groups").insert(group);
+const { data, error } = await client
+  .from("groups")
+  .insert(group)
+  .select("group_code")
+  .single();
 
-    if (error) {
-      alert("Unable to save group: " + error.message);
-      return;
-    }
+if (error) {
+  alert("Unable to save group: " + error.message);
+  return;
+}
 
-    alert("Group created successfully!");
-    showGroupsPage(client);
+alert("Group created successfully!\nGroup ID: " + data.group_code);
+showGroupsPage(client);
   });
 }
