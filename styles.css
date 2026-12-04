@@ -320,3 +320,43 @@ body:not(:has(#login-form)) .login-card {
   box-shadow: none;
   background: transparent;
 }
+/* COMPACT PROFESSIONAL GROUP LIST */
+
+#group-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 18px 0;
+}
+
+#group-list .dashboard-card {
+  padding: 13px 16px;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #0d9488;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(16, 36, 58, 0.04);
+  gap: 5px;
+}
+
+#group-list .dashboard-card strong {
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+#group-list .dashboard-card p {
+  margin: 2px 0;
+  color: #65758a;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+#group-list .dashboard-card a {
+  color: #10243a;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+#group-list .dashboard-card a:hover {
+  color: #0d9488;
+}
