@@ -321,7 +321,15 @@ async function showNewGroupForm(client) {
   maxlength="10"
   placeholder="Enter 10 digit mobile number"
 >
-
+<label>Assigned Sales Officer</label>
+<select id="assigned-so" required>
+  <option value="">Select Sales Officer</option>
+  ${soUsers.map(so => `
+    <option value="${so.id}">
+      ${escapeHtml(so.full_name)}
+    </option>
+  `).join("")}
+</select>
       <label>Full Address</label>
       <textarea id="group-address" placeholder="Enter full address"></textarea>
 
