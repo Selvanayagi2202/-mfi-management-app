@@ -227,7 +227,12 @@ async function loadAdminDashboard(client) {
 async function showGroupsPage(client) {
   const { data: groups, error } = await client
     .from("groups")
-    .select("*")
+    .select(`
+  *,
+  user_profiles:assigned_so_id (
+    full_name
+  )
+`)
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -254,6 +259,7 @@ async function showGroupsPage(client) {
                 <strong>${escapeHtml(group.group_name)}</strong>
                 <p>Group ID: ${escapeHtml(group.group_code)}</p>
                 <p>Village: ${escapeHtml(group.village || "-")}</p>
+                <p>Assigned SO: ${escapeHtml(group.user_profiles?.full_name || "-")}</p>
                 <p>Collection Day: ${escapeHtml(group.collection_day || "-")}</p>
               </div>
             `).join("")
