@@ -428,6 +428,17 @@ async function showGroupDetails(client, groupId) {
     return;
   }
 
+  const { data: members, error: membersListError } = await client
+    .from("members")
+    .select("*")
+    .eq("group_id", groupId)
+    .order("created_at", { ascending: true });
+
+  if (membersListError) {
+    alert("Unable to load members: " + membersListError.message);
+    return;
+}
+  
   document.querySelector(".login-card").innerHTML = `
     <div class="brand-mark">MFI</div>
     <p class="eyebrow">GROUP DETAILS</p>
