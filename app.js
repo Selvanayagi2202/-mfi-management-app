@@ -296,6 +296,20 @@ function showNewGroupForm(client) {
 
       <label>Village</label>
       <input id="group-village" placeholder="Enter village">
+      <label>Group Leader Name</label>
+<input
+  id="group-leader-name"
+  type="text"
+  placeholder="Enter group leader name"
+>
+
+<label>Group Leader Mobile Number</label>
+<input
+  id="group-leader-mobile"
+  type="tel"
+  maxlength="10"
+  placeholder="Enter 10 digit mobile number"
+>
 
       <label>Full Address</label>
       <textarea id="group-address" placeholder="Enter full address"></textarea>
