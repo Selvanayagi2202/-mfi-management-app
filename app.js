@@ -462,7 +462,11 @@ async function showGroupDetails(client, groupId) {
       ? "<p>No members added yet.</p>"
       : members.map(member => `
         <div class="dashboard-card">
-          <strong>${escapeHtml(member.member_name)}</strong>
+          <strong>
+  <a href="#" class="member-detail-link" data-member-id="${member.id}">
+    ${escapeHtml(member.member_name)}
+  </a>
+</strong>
           <p>Member ID: ${escapeHtml(member.member_code)}</p>
           <p>Mobile: ${escapeHtml(member.mobile_number || "-")}</p>
           <p>Joining Date: ${escapeHtml(member.joining_date || "-")}</p>
