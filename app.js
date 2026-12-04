@@ -281,6 +281,7 @@ async function showGroupsPage(client) {
   link.addEventListener("click", (event) => {
     event.preventDefault();
     const groupId = link.dataset.groupId;
+    alert("Group ID: " + groupId);
     showGroupDetails(client, groupId);
   });
 });
