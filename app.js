@@ -457,3 +457,57 @@ async function showGroupDetails(client, groupId) {
     .addEventListener("click", () => showGroupsPage(client));
 }
 
+async function showAddMemberForm(client, groupId) {
+  const { data: group, error } = await client
+    .from("groups")
+    .select("group_name, group_code")
+    .eq("id", groupId)
+    .single();
+
+  if (error) {
+    alert("Unable to load group: " + error.message);
+    return;
+  }
+
+  document.querySelector(".login-card").innerHTML = `
+    <div class="brand-mark">MFI</div>
+    <p class="eyebrow">MEMBER MANAGEMENT</p>
+    <h1>Add New Member</h1>
+    <p class="subtitle">
+      ${escapeHtml(group.group_name)} - ${escapeHtml(group.group_code)}
+    </p>
+
+    <form id="new-member-form">
+      <label>Member Name</label>
+      <input id="member-name" type="text" required>
+
+      <label>Date of Birth</label>
+      <input id="member-dob" type="date">
+
+      <label>Mobile Number</label>
+      <input id="member-mobile" type="tel" required>
+
+      <label>Full Address</label>
+      <textarea id="member-address" required></textarea>
+
+      <label>Aadhaar Last 4 Digits</label>
+      <input id="member-aadhaar" type="text"
+        inputmode="numeric" maxlength="4" pattern="[0-9]{4}">
+
+      <label>Joining Date</label>
+      <input id="member-joining-date" type="date" required>
+
+      <button class="login-btn" type="submit">
+        Save Member
+      </button>
+    </form>
+
+    <button class="login-btn" id="cancel-member-button" type="button">
+      Back to Group
+    </button>
+  `;
+
+  document.getElementById("cancel-member-button")
+    .addEventListener("click", () => showGroupDetails(client, groupId));
+}
+
