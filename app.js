@@ -509,7 +509,7 @@ async function showAddMemberForm(client, groupId) {
       Back to Group
     </button>
   `;
-
+  generateMemberSubmitCode(client, groupId);
   document.getElementById("cancel-member-button")
     .addEventListener("click", () => showGroupDetails(client, groupId));
 }
