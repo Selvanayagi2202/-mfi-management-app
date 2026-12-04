@@ -514,3 +514,37 @@ async function showAddMemberForm(client, groupId) {
     .addEventListener("click", () => showGroupDetails(client, groupId));
 }
 
+function generateMemberCode() {
+  return "MEM" + Date.now();
+}
+
+function generateMemberSubmitCode(client, groupId) {
+  document.getElementById("new-member-form")
+    .addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const member = {
+        member_code: generateMemberCode(),
+        group_id: groupId,
+        member_name: document.getElementById("member-name").value.trim(),
+        date_of_birth: document.getElementById("member-dob").value || null,
+        mobile_number: document.getElementById("member-mobile").value.trim(),
+        full_address: document.getElementById("member-address").value.trim(),
+        aadhaar_last4: document.getElementById("member-aadhaar").value.trim() || null,
+        joining_date: document.getElementById("member-joining-date").value,
+        member_status: "active"
+      };
+
+      const { error } = await client
+        .from("members")
+        .insert(member);
+
+      if (error) {
+        alert("Unable to save member: " + error.message);
+        return;
+      }
+
+      alert("Member added successfully!");
+      showGroupDetails(client, groupId);
+    });
+}
