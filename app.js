@@ -339,12 +339,13 @@ function showNewGroupForm(client) {
     event.preventDefault();
 
     const group = {
-      group_code: document.getElementById("group-code").value.trim(),
-      group_name: document.getElementById("group-name").value.trim(),
-      village: document.getElementById("group-village").value.trim(),
-      full_address: document.getElementById("group-address").value.trim(),
-      collection_day: document.getElementById("collection-day").value
-    };
+  group_name: document.getElementById("group-name").value.trim(),
+  village: document.getElementById("group-village").value.trim(),
+  group_leader_name: document.getElementById("group-leader-name").value.trim(),
+  group_leader_mobile: document.getElementById("group-leader-mobile").value.trim(),
+  full_address: document.getElementById("group-address").value.trim(),
+  collection_day: document.getElementById("collection-day").value
+};
 
 const { data, error } = await client
   .from("groups")
