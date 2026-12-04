@@ -360,6 +360,7 @@ async function showNewGroupForm(client) {
     const group = {
   group_name: document.getElementById("group-name").value.trim(),
   village: document.getElementById("group-village").value.trim(),
+  assigned_so_id: document.getElementById("assigned-so").value,
   group_leader_name: document.getElementById("group-leader-name").value.trim(),
   group_leader_mobile: document.getElementById("group-leader-mobile").value.trim(),
   full_address: document.getElementById("group-address").value.trim(),
