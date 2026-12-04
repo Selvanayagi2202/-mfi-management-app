@@ -360,3 +360,139 @@ body:not(:has(#login-form)) .login-card {
 #group-list .dashboard-card a:hover {
   color: #0d9488;
 }
+/* PROFESSIONAL GROUP MANAGEMENT */
+
+.groups-page {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 80px);
+  min-height: 400px;
+  overflow: hidden;
+}
+
+.groups-top {
+  flex-shrink: 0;
+  background: #ffffff;
+  padding-bottom: 12px;
+  z-index: 5;
+}
+
+.groups-top h1 {
+  margin: 4px 0;
+  color: #10243a;
+  font-size: 25px;
+}
+
+.groups-top .subtitle {
+  margin: 3px 0 12px;
+  font-size: 13px;
+  color: #718096;
+}
+
+.groups-top #new-group-button {
+  width: 100%;
+  margin: 5px 0;
+}
+
+#group-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 2px;
+}
+
+.group-item {
+  flex-shrink: 0;
+  padding: 11px 13px;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #0d9488;
+  border-radius: 11px;
+  background: #ffffff;
+  box-shadow: 0 2px 7px rgba(16, 36, 58, 0.05);
+}
+
+.group-name {
+  margin-bottom: 9px;
+}
+
+.group-name a {
+  color: #087e78;
+  font-size: 17px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.group-info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px 12px;
+}
+
+.group-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.group-info span {
+  color: #8995a5;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.group-info strong {
+  color: #344256;
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.groups-bottom {
+  flex-shrink: 0;
+  padding: 10px 0 3px;
+  background: #ffffff;
+  border-top: 1px solid #e8edf2;
+  z-index: 5;
+}
+
+.day-filter {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+
+.day-filter-btn {
+  min-width: 0;
+  padding: 10px 2px;
+  border: 1px solid #dce5ed;
+  border-radius: 9px;
+  background: #f3f6fa;
+  color: #42536a;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.day-filter-btn.active {
+  background: #0d9488;
+  border-color: #0d9488;
+  color: #ffffff;
+}
+
+.groups-empty {
+  text-align: center;
+  color: #718096;
+  padding: 20px;
+}
+
+@media (max-width: 380px) {
+  .day-filter-btn {
+    font-size: 10px;
+    padding: 9px 1px;
+  }
+}
