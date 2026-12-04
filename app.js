@@ -277,6 +277,17 @@ async function showGroupsPage(client) {
 }
 
 async function showNewGroupForm(client) {
+    const { data: soUsers, error: soError } = await client
+    .from("user_profiles")
+    .select("id, full_name")
+    .eq("role", "so")
+    .eq("is_active", true)
+    .order("full_name");
+
+  if (soError) {
+    alert("Unable to load SO list: " + soError.message);
+    return;
+  }
   document.querySelector(".login-card").innerHTML = `
     <div class="brand-mark">MFI</div>
     <p class="eyebrow">GROUP MANAGEMENT</p>
