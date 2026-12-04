@@ -454,7 +454,23 @@ async function showGroupDetails(client, groupId) {
       <p><strong>Collection Day:</strong> ${escapeHtml(group.collection_day || "-")}</p>
       <p><strong>Total Members:</strong> ${count ?? 0}</p>
     </div>
+<h2>Group Members</h2>
 
+<div id="member-list">
+  ${
+    members.length === 0
+      ? "<p>No members added yet.</p>"
+      : members.map(member => `
+        <div class="dashboard-card">
+          <strong>${escapeHtml(member.member_name)}</strong>
+          <p>Member ID: ${escapeHtml(member.member_code)}</p>
+          <p>Mobile: ${escapeHtml(member.mobile_number || "-")}</p>
+          <p>Joining Date: ${escapeHtml(member.joining_date || "-")}</p>
+          <p>Status: ${escapeHtml(member.member_status || "-")}</p>
+        </div>
+      `).join("")
+  }
+</div>
     <button class="login-btn" id="add-member-button" type="button">
       + Add New Member
     </button>
