@@ -522,7 +522,7 @@ function generateMemberSubmitCode(client, groupId) {
   document.getElementById("new-member-form")
     .addEventListener("submit", async (event) => {
       event.preventDefault();
-
+alert("Member form submitted!");
       const member = {
         member_code: generateMemberCode(),
         group_id: groupId,
