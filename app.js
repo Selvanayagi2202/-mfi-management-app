@@ -257,7 +257,11 @@ async function showGroupsPage(client) {
           ? "<p>No groups created yet.</p>"
           : groups.map(group => `
               <div class="dashboard-card">
-                <strong>${escapeHtml(group.group_name)}</strong>
+                <strong>
+  <a href="#" class="group-detail-link" data-group-id="${group.id}">
+    ${escapeHtml(group.group_name)}
+  </a>
+</strong>
                 <p>Group ID: ${escapeHtml(group.group_code)}</p>
                 <p>Village: ${escapeHtml(group.village || "-")}</p>
                 <p>Assigned SO: ${escapeHtml(group.assigned_so?.full_name || "-")}</p>
@@ -273,6 +277,13 @@ async function showGroupsPage(client) {
   `;
 
   document.querySelector(".login-card").innerHTML = content;
+  document.querySelectorAll(".group-detail-link").forEach(link => {
+  link.addEventListener("click", (event) => {
+    event.preventDefault();
+    const groupId = link.dataset.groupId;
+    showGroupDetails(client, groupId);
+  });
+});
 
   document.getElementById("new-group-button").addEventListener("click", () => {
     showNewGroupForm(client);
@@ -389,3 +400,59 @@ alert("Group created successfully!\nGroup ID: " + data.group_code);
 showGroupsPage(client);
   });
 }
+async function showGroupDetails(client, groupId) {
+  const { data: group, error } = await client
+    .from("groups")
+    .select(`
+      *,
+      assigned_so:user_profiles!groups_assigned_so_id_fkey (
+        full_name
+      )
+    `)
+    .eq("id", groupId)
+    .single();
+
+  if (error) {
+    alert("Unable to load group details: " + error.message);
+    return;
+  }
+
+  const { count, error: memberError } = await client
+    .from("members")
+    .select("*", { count: "exact", head: true })
+    .eq("group_id", groupId);
+
+  if (memberError) {
+    alert("Unable to load member count: " + memberError.message);
+    return;
+  }
+
+  document.querySelector(".login-card").innerHTML = `
+    <div class="brand-mark">MFI</div>
+    <p class="eyebrow">GROUP DETAILS</p>
+    <h1>${escapeHtml(group.group_name)}</h1>
+
+    <div class="dashboard-card">
+      <p><strong>Group ID:</strong> ${escapeHtml(group.group_code)}</p>
+      <p><strong>Village:</strong> ${escapeHtml(group.village || "-")}</p>
+      <p><strong>Address:</strong> ${escapeHtml(group.full_address || "-")}</p>
+      <p><strong>Group Leader:</strong> ${escapeHtml(group.group_leader_name || "-")}</p>
+      <p><strong>Leader Mobile:</strong> ${escapeHtml(group.group_leader_mobile || "-")}</p>
+      <p><strong>Assigned SO:</strong> ${escapeHtml(group.assigned_so?.full_name || "-")}</p>
+      <p><strong>Collection Day:</strong> ${escapeHtml(group.collection_day || "-")}</p>
+      <p><strong>Total Members:</strong> ${count ?? 0}</p>
+    </div>
+
+    <button class="login-btn" id="add-member-button" type="button">
+      + Add New Member
+    </button>
+
+    <button class="login-btn" id="back-groups-button" type="button">
+      Back to Groups
+    </button>
+  `;
+
+  document.getElementById("back-groups-button")
+    .addEventListener("click", () => showGroupsPage(client));
+}
+
