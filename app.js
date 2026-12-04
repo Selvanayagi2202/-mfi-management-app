@@ -276,7 +276,7 @@ async function showGroupsPage(client) {
   });
 }
 
-function showNewGroupForm(client) {
+async function showNewGroupForm(client) {
   document.querySelector(".login-card").innerHTML = `
     <div class="brand-mark">MFI</div>
     <p class="eyebrow">GROUP MANAGEMENT</p>
