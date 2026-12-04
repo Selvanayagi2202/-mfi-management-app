@@ -229,8 +229,9 @@ async function showGroupsPage(client) {
     .from("groups")
     .select(`
   *,
-  user_profiles:assigned_so_id (
-    full_name
+  assigned_so:user_profiles!groups_assigned_so_id_fkey (
+  full_name
+)
   )
 `)
     .order("created_at", { ascending: false });
@@ -259,7 +260,7 @@ async function showGroupsPage(client) {
                 <strong>${escapeHtml(group.group_name)}</strong>
                 <p>Group ID: ${escapeHtml(group.group_code)}</p>
                 <p>Village: ${escapeHtml(group.village || "-")}</p>
-                <p>Assigned SO: ${escapeHtml(group.user_profiles?.full_name || "-")}</p>
+                <p>Assigned SO: ${escapeHtml(group.assigned_so?.full_name || "-")}</p>
                 <p>Collection Day: ${escapeHtml(group.collection_day || "-")}</p>
               </div>
             `).join("")
