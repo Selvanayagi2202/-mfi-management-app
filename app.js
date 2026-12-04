@@ -241,57 +241,189 @@ async function showGroupsPage(client) {
     return;
   }
 
+async function showGroupsPage(client) {
+  // Logged-in user role
+  const { data: authData, error: authError } = await client.auth.getUser();
+
+  if (authError || !authData.user) {
+    alert("Unable to verify user.");
+    return;
+  }
+
+  const { data: profile, error: profileError } = await client
+    .from("user_profiles")
+    .select("role")
+    .eq("id", authData.user.id)
+    .single();
+
+  if (profileError) {
+    alert("Unable to verify user role: " + profileError.message);
+    return;
+  }
+
+  const isSO = String(profile.role || "").toUpperCase().startsWith("SO");
+
+  // Load groups
+  const { data: groups, error } = await client
+    .from("groups")
+    .select(`
+      *,
+      assigned_so:user_profiles!groups_assigned_so_id_fkey (
+        full_name
+      )
+    `)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    alert("Unable to load groups: " + error.message);
+    return;
+  }
+
+  // Convert collection day into a common format
+  function normalizeDay(day) {
+    const value = String(day || "").trim().toLowerCase();
+
+    const dayMap = {
+      "monday": "monday",
+      "mon": "monday",
+      "திங்கள்": "monday",
+      "செவ்வாய்": "tuesday",
+      "tuesday": "tuesday",
+      "tue": "tuesday",
+      "wednesday": "wednesday",
+      "wed": "wednesday",
+      "புதன்": "wednesday",
+      "thursday": "thursday",
+      "thu": "thursday",
+      "வியாழன்": "thursday",
+      "friday": "friday",
+      "fri": "friday",
+      "வெள்ளி": "friday"
+    };
+
+    return dayMap[value] || value;
+  }
+
+  const days = [
+    { key: "monday", label: "திங்கள்" },
+    { key: "tuesday", label: "செவ்வாய்" },
+    { key: "wednesday", label: "புதன்" },
+    { key: "thursday", label: "வியாழன்" },
+    { key: "friday", label: "வெள்ளி" }
+  ];
+
   const content = `
-    <div class="brand-mark">MFI</div>
-    <p class="eyebrow">GROUP MANAGEMENT</p>
-    <h1>Groups</h1>
-    <p class="subtitle">Manage your groups</p>
+    <div class="groups-page">
 
-    <button class="login-btn" id="new-group-button" type="button">
-      + Create New Group
-    </button>
+      <div class="groups-top">
+        <p class="eyebrow">GROUP MANAGEMENT</p>
+        <h1>Groups</h1>
+        <p class="subtitle">Manage your groups</p>
 
-    <div id="group-list">
-      ${
-        groups.length === 0
-          ? "<p>No groups created yet.</p>"
-          : groups.map(group => `
-              <div class="dashboard-card">
-                <strong>
-  <a href="#" class="group-detail-link" data-group-id="${group.id}">
-    ${escapeHtml(group.group_name)}
-  </a>
-</strong>
-                <p>Group ID: ${escapeHtml(group.group_code)}</p>
-                <p>Village: ${escapeHtml(group.village || "-")}</p>
-                <p>Assigned SO: ${escapeHtml(group.assigned_so?.full_name || "-")}</p>
-                <p>Collection Day: ${escapeHtml(group.collection_day || "-")}</p>
-              </div>
-            `).join("")
-      }
+        ${isSO ? `
+          <button class="login-btn" id="new-group-button" type="button">
+            + Create New Group
+          </button>
+        ` : ""}
+      </div>
+
+      <div id="group-list">
+        ${
+          groups.length === 0
+            ? "<p class='groups-empty'>No groups created yet.</p>"
+            : groups.map(group => `
+                <div class="group-item"
+                     data-day="${escapeHtml(normalizeDay(group.collection_day))}">
+
+                  <div class="group-name">
+                    <a href="#"
+                       class="group-detail-link"
+                       data-group-id="${group.id}">
+                      ${escapeHtml(group.group_name)}
+                    </a>
+                  </div>
+
+                  <div class="group-info-grid">
+                    <div class="group-info">
+                      <span>GROUP ID</span>
+                      <strong>${escapeHtml(group.group_code || "-")}</strong>
+                    </div>
+
+                    <div class="group-info">
+                      <span>VILLAGE</span>
+                      <strong>${escapeHtml(group.village || "-")}</strong>
+                    </div>
+
+                    <div class="group-info">
+                      <span>ASSIGNED SO</span>
+                      <strong>${escapeHtml(group.assigned_so?.full_name || "-")}</strong>
+                    </div>
+
+                    <div class="group-info">
+                      <span>COLLECTION DAY</span>
+                      <strong>${escapeHtml(group.collection_day || "-")}</strong>
+                    </div>
+                  </div>
+
+                </div>
+              `).join("")
+        }
+      </div>
+
+      <div class="groups-bottom">
+        <div class="day-filter">
+          ${days.map(day => `
+            <button type="button"
+                    class="day-filter-btn"
+                    data-filter-day="${day.key}">
+              ${day.label}
+            </button>
+          `).join("")}
+        </div>
+      </div>
+
     </div>
-
-    <button class="login-btn" id="back-dashboard-button" type="button">
-      Back to Dashboard
-    </button>
   `;
 
   document.querySelector(".login-card").innerHTML = content;
+
+  // Group details click
   document.querySelectorAll(".group-detail-link").forEach(link => {
-  link.addEventListener("click", (event) => {
-    event.preventDefault();
-    const groupId = link.dataset.groupId;
-
-    showGroupDetails(client, groupId);
-  });
-});
-
-  document.getElementById("new-group-button").addEventListener("click", () => {
-    showNewGroupForm(client);
+    link.addEventListener("click", event => {
+      event.preventDefault();
+      showGroupDetails(client, link.dataset.groupId);
+    });
   });
 
-  document.getElementById("back-dashboard-button").addEventListener("click", () => {
-    window.location.reload();
+  // Create group: SO only
+  const newGroupButton = document.getElementById("new-group-button");
+
+  if (newGroupButton && isSO) {
+    newGroupButton.addEventListener("click", () => {
+      showNewGroupForm(client);
+    });
+  }
+
+  // Weekday filters
+  document.querySelectorAll(".day-filter-btn").forEach(button => {
+    button.addEventListener("click", () => {
+      const selectedDay = button.dataset.filterDay;
+      const wasActive = button.classList.contains("active");
+
+      document.querySelectorAll(".day-filter-btn").forEach(btn => {
+        btn.classList.remove("active");
+      });
+
+      document.querySelectorAll(".group-item").forEach(item => {
+        const showAll = wasActive;
+        item.style.display =
+          showAll || item.dataset.day === selectedDay ? "block" : "none";
+      });
+
+      if (!wasActive) {
+        button.classList.add("active");
+      }
+    });
   });
 }
 
