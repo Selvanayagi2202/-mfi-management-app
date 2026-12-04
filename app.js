@@ -452,7 +452,10 @@ async function showGroupDetails(client, groupId) {
       Back to Groups
     </button>
   `;
-
+document.getElementById("add-member-button")
+  .addEventListener("click", () => {
+    showAddMemberForm(client, groupId);
+  });
   document.getElementById("back-groups-button")
     .addEventListener("click", () => showGroupsPage(client));
 }
